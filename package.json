@@ -1,6 +1,6 @@
 {
   "name": "xyz-scraper",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "main": "index.js",
   "bin": {
     "xyz-scraper": "./scripts/init/index.js"
