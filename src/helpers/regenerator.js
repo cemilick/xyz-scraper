@@ -8,25 +8,25 @@ class Regenerator {
    */
   constructor (page, options = {}) {
     this.page = page;
-    this.countRecaptcha = options.captcha.count ?? 0;
-    this.countOtp = options.otp.count ?? 0;
+    this.countRecaptcha = options?.captcha?.count ?? 0;
+    this.countOtp = options?.otp?.count ?? 0;
 
     // change it with selector for each element
-    this.recaptchaBtn = options.captcha.resendButton ?? 'i[onclick="getCaptcha()"]';
-    this.captchaField = options.captcha.field ?? "#loginsubmit_captchaid";
-    this.submitCaptchaBtn = options.captcha.submitButton ?? "#btnSubmit";
-    this.waitForCaptcha = options.captcha.waitFor ?? 3000;
-    this.maxCountRecaptcha = options.captcha.maxCount ?? 2;
+    this.recaptchaBtn = options?.captcha?.resendButton ?? 'i[onclick="getCaptcha()"]';
+    this.captchaField = options?.captcha?.field ?? "#loginsubmit_captchaid";
+    this.submitCaptchaBtn = options?.captcha?.submitButton ?? "#btnSubmit";
+    this.waitForCaptcha = options?.captcha?.waitFor ?? 3000;
+    this.maxCountRecaptcha = options?.captcha?.maxCount ?? 2;
 
-    this.resendOtpBtn = options.otp.resendButton ?? 'a[onclick="resendOTP()"]';
-    this.otpField = options.otp.field ?? "#loginsubmit_otp";
-    this.submitOtpBtn = options.otp.submitButton ?? "#btnSubmit";
-    this.waitForOTP = options.otp.waitFor ?? 6000;
-    this.maxCountOTP = options.otp.maxCount ?? 1;
+    this.resendOtpBtn = options?.otp?.resendButton ?? 'a[onclick="resendOTP()"]';
+    this.otpField = options?.otp?.field ?? "#loginsubmit_otp";
+    this.submitOtpBtn = options?.otp?.submitButton ?? "#btnSubmit";
+    this.waitForOTP = options?.otp?.waitFor ?? 6000;
+    this.maxCountOTP = options?.otp?.maxCount ?? 1;
 
     // change it to be true if need to filled by custom action
-    this.customActionFillCaptcha = options.captcha.customAction; // related to customActionCaptcha method
-    this.customActionFillOtp = options.otp.customAction; // related to customActionOTP method
+    this.customActionFillCaptcha = options?.captcha?.customAction; // related to customActionCaptcha method
+    this.customActionFillOtp = options?.otp?.customAction; // related to customActionOTP method
   }
 
   async customActionOTP (otp) {
