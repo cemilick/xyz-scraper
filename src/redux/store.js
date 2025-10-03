@@ -16,8 +16,7 @@ function initStore(initValue = {}) {
 }
 
 function getStore() {
-    console.log("Getting store...", store);
-  if (!store) throw new Error("Store belum diinisialisasi!");
+  if (!store) return null;
   return store;
 }
 

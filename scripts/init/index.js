@@ -33,6 +33,8 @@ function initProject() {
     { target: "src/model.js", template: "model.js" },
     { target: "src/regenerator.js", template: "regenerator.js" },
     { target: "src/config/config.js", template: "config.js" },
+    { target: ".env", template: ".env.example" },
+    { target: "index.js", template: "main.js" }
   ];
 
   files.forEach(({ target, template }) => {

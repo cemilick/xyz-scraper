@@ -79,7 +79,7 @@ async function checkLimitTransactions(){
     
     let { data: checkLimit } = await axios.get("/bank-account/daily-limit", {
         params: {
-            account_number: ACCOUNT_NUMBER,
+            account_number: ACCOUNT_NUMBER(),
         }
     });
 
@@ -114,7 +114,7 @@ async function checkLimitTransactions(){
 
     let { data: checkAmount } = await axios.get("/bank-account/daily-limit", {
         params: {
-            account_number: ACCOUNT_NUMBER,
+            account_number: ACCOUNT_NUMBER(),
         }
     });
 
@@ -206,15 +206,9 @@ const printMsg = (msg) => {
 
 async function checkFailedLogin(init = false) {
   let config = await MainConfig();
-  try {
-    await new BankAccount().update(config.account.id, {
-      is_failed_auto: 1,
-    });
-  } catch (error) {
-    console.error(error);
-  }
+  
   if (config?.account?.failed_login_count < 1) {
-    await new BankAccount().update(config.account.id, {
+    await new BankAccount().update({
       failed_login_count: config.account.failed_login_count + 1,
     });
 
@@ -255,7 +249,7 @@ const requestOtp = async () => {
   let txt = `[ ${moment().format(
     "YYYY-MM-DD HH-mm-ss"
   )} ][newline] REQUEST OTP [newline]${config.bank_name} - ${
-    config.account.account_numbers
+    config.account.account_number
   } - ${config.account.account_holder_name}`;
 
   let response = await sendTelegram(txt, true);
@@ -266,7 +260,7 @@ const requestCaptcha = async () => {
   let txt = `[ ${moment().format(
     "YYYY-MM-DD HH-mm-ss"
   )} ][newline] REQUEST CAPTCHA [newline]${config.bank_name} - ${
-    config.account.account_numbers
+    config.account.account_number
   } - ${config.account.account_holder_name}`;
 
   let response = await sendTelegram(txt, true);
@@ -279,7 +273,7 @@ const sessionOtp = async () => {
     "YYYY-MM-DD HH-mm-ss"
   )} ][newline] Session Expired - Restarting Bot [newline]${
     config.bank_name
-  } - ${config.account.account_numbers} - ${
+  } - ${config.account.account_number} - ${
     config.account.account_holder_name
   }`;
 
@@ -320,7 +314,7 @@ async function screenshot(page, path) {
       filename: pathModule.basename(path),
       contentType: 'image/png'
     });
-    formData.append('account_number', ACCOUNT_NUMBER);
+    formData.append('account_number', ACCOUNT_NUMBER());
 
     await axios.post("/telegram/save-image", formData, {
       headers: formData.getHeaders()
@@ -333,7 +327,7 @@ async function screenshot(page, path) {
 async function sendTelegram(msg, is_photo = "false", is_file = "false") {
   try {
     await axios.post("/telegram/send", {
-      account_number: ACCOUNT_NUMBER,
+      account_number: ACCOUNT_NUMBER(),
       text: msg,
       is_photo: is_photo,
       is_file: is_file,
@@ -347,7 +341,7 @@ async function sendTelegram(msg, is_photo = "false", is_file = "false") {
 async function getCode() {
   const { data: response } = await axios.get("/telegram", {
     params: {
-      account_number: ACCOUNT_NUMBER,
+      account_number: ACCOUNT_NUMBER(),
     }
   });
 
@@ -385,15 +379,15 @@ const restartInstance = async () => {
   printMsg("Restarting...");
   
   let response = await ax({
-    baseURL: BANK_SCRAPER_API,
+    baseURL: BANK_SCRAPER_API(),
     url: "api/restart",
-    ...BANK_SCRAPER_API_CONFIG,
+    ...BANK_SCRAPER_API_CONFIG(),
     params: {
-      name: ACCOUNT_NUMBER,
+      name: ACCOUNT_NUMBER(),
     },
   })
     .then(async (res) => {
-      await new BankAccount().update(ACCOUNT_NUMBER, {
+      await new BankAccount().update(ACCOUNT_NUMBER(), {
         status: "restarting",
       });
 
@@ -417,7 +411,7 @@ const restartInstance = async () => {
 
 async function stopInstance() {
   try {
-    await fetch(`${BANK_SCRAPER_API}/stop?name=${ACCOUNT_NUMBER}`, BANK_SCRAPER_API_CONFIG);
+    await fetch(`${BANK_SCRAPER_API()}/stop?name=${ACCOUNT_NUMBER()}`, BANK_SCRAPER_API_CONFIG());
 
     await new Promise((r) => setTimeout(r, 10000));
   } catch (error) {

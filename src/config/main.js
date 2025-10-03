@@ -3,9 +3,9 @@ const BankAccount = require("../db/BankAccount");
 
 async function MainConfig() {
   let data = {
-    bank_name: APPLICATION_NAME,
-    api_data_dir: "../../bank-scraper-api/banks/{merchant_id}/{bank_code}/" + ACCOUNT_NUMBER,
-    base_data_dir: `../${ACCOUNT_NUMBER}/data`,
+    bank_name: APPLICATION_NAME(),
+    api_data_dir: "../../bank-scraper-api/banks/{merchant_id}/{bank_code}/" + ACCOUNT_NUMBER(),
+    base_data_dir: `../${ACCOUNT_NUMBER()}/data`,
     url: "",
     account: {},
   };

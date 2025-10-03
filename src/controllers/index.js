@@ -1,8 +1,5 @@
 const {
   printMsg,
-  requestOtp,
-  fetchCode,
-  requestCaptcha,
   sendTelegram,
   restartInstance,
   checkFailedLogin,
@@ -10,7 +7,6 @@ const {
 } = require("../helpers");
 const moment = require("moment");
 const fs = require("fs").promises;
-const Regenerator = require("../helpers/regenerator");
 
 class ScraperController {
   /**

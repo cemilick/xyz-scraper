@@ -5,7 +5,7 @@ class BankAccount {
   async get() {
     const { data: response } = await axios.get("/bank-account", {
       params: {
-        account_number: ACCOUNT_NUMBER,
+        account_number: ACCOUNT_NUMBER(),
       },
     });
 
@@ -14,7 +14,7 @@ class BankAccount {
 
   async update(data) {
     let response = await axios.post("/bank-account/update", {
-        account_number: ACCOUNT_NUMBER,
+        account_number: ACCOUNT_NUMBER(),
         ...data
       })
       .then((response) => {
