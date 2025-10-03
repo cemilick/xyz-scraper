@@ -8,6 +8,18 @@
   "scripts": {
     "xyz-scraper": "node ./scripts/init/index.js"
   },
+  "keywords": [
+    "scraping",
+    "web-scraping",
+    "framework",
+    "template",
+    "scraper",
+    "xyz"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cemilick/xyz-scraper.git"
+  },
   "author": "cemilick",
   "license": "ISC",
   "description": "A web scraping framework for various websites using Playwright.",
