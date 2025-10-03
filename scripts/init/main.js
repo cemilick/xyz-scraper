@@ -14,7 +14,17 @@ const Config = require("./src/config/config");
         launchPersistContext: false,
         customContext: {},
         model: model,
-        regenerator: regenerator
+        regenerator: regenerator,
+        selector: {
+            username: "",
+            password: "",
+            loginButton: "",
+            captcha: {
+                field: "",
+                submitButton: ""
+            },
+            otp: false,
+        }
     });
 
     await scraper.start();
