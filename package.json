@@ -1,0 +1,30 @@
+{
+  "name": "xyz-scraper",
+  "version": "0.0.6",
+  "main": "index.js",
+  "bin": {
+    "xyz-scraper": "./scripts/init/index.js"
+  },
+  "scripts": {
+    "xyz-scraper": "node ./scripts/init/index.js"
+  },
+  "author": "cemilick",
+  "license": "ISC",
+  "description": "A web scraping framework for various websites using Playwright.",
+  "dependencies": {
+    "@playwright/test": "^1.55.1",
+    "@reduxjs/toolkit": "^2.9.0",
+    "axios": "^1.12.2",
+    "colors": "^1.4.0",
+    "core-scraper": "file:",
+    "fastify": "^5.6.1",
+    "jsonfile": "^6.2.0",
+    "knex": "^3.1.0",
+    "microtime": "^3.1.1",
+    "moment": "^2.30.1",
+    "mysql2": "^3.15.1",
+    "playwright": "^1.55.1",
+    "sharp": "^0.34.4",
+    "xlsx": "^0.18.5"
+  }
+}
