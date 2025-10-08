@@ -5,18 +5,15 @@ const Regenerator = require("./src/regenerator");
 const Config = require("./src/config/config");
 
 (async () => {
-    const model = new Model();
-    const regenerator = Regenerator;
-    const controller = ScraperController;
     const scraper = new Scraper({
         browser: "Desktop Firefox",
         config_env: Config, 
         geolocation: "India",
         launchPersistContext: false,
         customContext: {},
-        model: model,
-        regenerator: regenerator,
-        controller: controller,
+        model: Model,
+        regenerator: Regenerator,
+        controller: ScraperController,
         selector: {
             username: "",
             password: "",
@@ -26,6 +23,12 @@ const Config = require("./src/config/config");
                 submitButton: ""
             },
             otp: false,
+            menuStatement: "",
+            accountNumber: "",
+            startDate: "",
+            endDate: "",
+            submitDate: "", 
+            downloadButton: ""
         }
     });
 

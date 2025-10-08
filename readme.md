@@ -30,18 +30,27 @@ npx xyz-scraper init
 const scraper = new Scraper({
     ...,
     selector: {
-          username: "",
-          password: "",
-          loginButton: "",
-          captcha: {
-             field: "",
-             submitButton: ""
-          },
-          otp: false,
+         username: "",
+         password: "",
+         loginButton: "",
+         captcha: {
+            field: "",
+            submitButton: ""
+         },
+         otp: false,
+         menuStatement: "",
+         accountNumber: "",
+         startDate: "",
+         endDate: "",
+         submitDate: "", 
+         downloadButton: "",
        }
     });
 ```
-#### 2. Customize Login or Get Statement Action
+### 2. Customize Flow Scraping
+You can go to file `src/controller.js` and modify `loginStep` or `getStatementStep` attribute on there.
+
+#### 3. Customize Login or Get Statement Action
 You can go to file `src/controller.js` and then modify the `LoginPage` and `getStatement` methods there.
 
 ## Contributing

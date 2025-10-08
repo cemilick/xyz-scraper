@@ -14,6 +14,10 @@ export interface SelectorOptions {
     loginButton?: string;
     captcha?: boolean | SecurityOptions;
     otp?: boolean | SecurityOptions;
-
-
+    menuStatement?: string;
+    accountNumber?: string;
+    startDate?: string;
+    endDate?: string;
+    submitDate?: string; 
+    downloadButton?: string;
 }
