@@ -82,6 +82,10 @@ class Regenerator {
 
     do {
       printMsg("Request Captcha");
+      await this.page.waitForSelector(this.captchaField, {
+        timeout: 20 * 1000,
+      });
+      await this.page.locator(this.captchaField).scrollIntoViewIfNeeded();
       await screenshot(this.page, this.config.base_data_dir + "/photo.png");
 
       code = await fetchCode("captcha");
@@ -154,6 +158,7 @@ class Regenerator {
       await this.page.waitForSelector(this.otpField, {
         timeout: 20 * 1000,
       });
+      await this.page.locator(this.otpField).scrollIntoViewIfNeeded();
       await screenshot(this.page, this.config.base_data_dir + "/photo.png");
 
       otp = await fetchCode("otp");

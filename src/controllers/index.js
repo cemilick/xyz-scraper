@@ -6,9 +6,12 @@ const {
   screenshot,
 } = require("../helpers");
 const moment = require("moment");
+const Regenerator = require("../helpers/regenerator");
+const Action = require("./actions");
+const BaseModel = require("../db/model");
 const fs = require("fs").promises;
 
-class ScraperController {
+class BaseController {
   /**
    * 
    * @param {import("playwright").Page} page 
@@ -23,8 +26,49 @@ class ScraperController {
     this.page = page;
     this.config = config;
     this.selector = selector;
+    this.action = new Action(page, config);
   }
 
+  /**
+   * Login Step
+   * @type {Array<import("../types/t_flow").FlowOptions>}
+   */
+  loginStep = [
+    { action: "delay", time: 5000 },
+    { action: "type", value: this.config.account.username, selector: this.selector.username },
+    { action: "type", value: this.config.account.password, selector: this.selector.password },
+    { action: "custom", customAction: (page, value, regenerator) => regenerator.Captcha() },
+    { action: "click", selector: this.selector.loginButton },
+    { action: "delay", time: 10000 },
+    { action: "screenshot" },
+    { action: "telegram:image", value: "Success Login, prepare for get statement" },
+  ];
+
+  /**
+   * Get Statement Step
+   * @type {Array<import("../types/t_flow").FlowOptions>}
+   */
+  getStatementStep = [
+    { action: "delay", time: 5000 },
+    { action: "click", selector: this.selector.menuStatement },
+    { action: "delay", time: 5000 },
+    { action: "select", selector: this.selector.accountNumber, value: this.config.account.account_number },
+    { action: "filter", filterOptions: { 
+        dateType: "type",
+        interval: 1,
+        startSelector: this.selector.startDate,
+        endSelector: this.selector.endDate,
+        submitSelector: this.selector.submitDate 
+      } 
+    },
+    { action: "download", selector: this.selector.downloadButton }
+  ];
+
+  /**
+   * 
+   * @param {import("fs").PathLike} file 
+   * @returns 
+   */
   async checkFileExists(file) {
     return await fs
       .access(file, fs.constants.F_OK)
@@ -32,58 +76,16 @@ class ScraperController {
       .catch(() => false);
   }
 
+  /**
+   * 
+   * @param {Regenerator} regenerator 
+   */
   async LoginPage(regenerator) {
     try {
       printMsg("Login Page");
-      await new Promise((r) => setTimeout(r, 10 * 1000));
-
-      if (this.selector.corporateId) {
-        printMsg("login corporate id");
-        await this.page.locator(this.selector.corporateId).type(this.config.account.customer_id, {
-          delay: 100,
-        });
+      for (let step of this.loginStep) {
+        await this.action.do(step, regenerator);
       }
-
-      printMsg("login id");
-      await this.page.locator(this.selector.username).type(this.config.account.username, {
-        delay: 100,
-      });
-
-      printMsg("password");
-      await this.page.locator(this.selector.password).type(this.config.account.password, {
-        delay: 100,
-      });
-
-      await this.page.locator(this.selector.loginButton).scrollIntoViewIfNeeded();
-      
-      if (this.selector.captcha) {
-        await regenerator.Captcha();
-      }
-
-      try {
-        printMsg("check captcha entered");
-        await this.page.waitForSelector(
-          `#left > div > div.container.myaccount-table > div > strong > span`,
-          {
-            timeout: 60,
-          }
-        );
-        await screenshot(this.page, this.config.base_data_dir + "/photo.png");
-        await sendTelegram("Captcha entered is Incorrect");
-        return await checkFailedLogin(true);
-      } catch (error) {
-        printMsg("valid captcha");
-      }
-
-      if (this.selector.otp) {
-        await regenerator.OTP();
-      }
-
-      await new Promise((r) => setTimeout(r, 10 * 1000));
-      printMsg("success login");
-      await screenshot(this.page, this.config.base_data_dir + "/photo.png");
-      await sendTelegram("Success Login, Prepare for get statement", true);
-
     } catch (error) {
       console.error(error);
       await screenshot(this.page, this.config.base_data_dir + "/photo.png");
@@ -91,11 +93,23 @@ class ScraperController {
     }
   }
 
+  /**
+   * 
+   * @param {BaseModel} model 
+   */
   async getStatement(model) {
     let start = moment();
     try {
       printMsg("Get Statement");
-      await model.insertBot();
+      for (let step of this.getStatementStep) {
+        await this.action.do(step);
+      }
+
+      try {
+        await model.insertBot();
+      } catch (err) {
+        console.log("failed insert bot ...", err);
+      }
     } catch (error) {
       await screenshot(this.page, this.config.base_data_dir + "/photo.png");
       if ((moment() - start) / 60000 >= 15) {
@@ -111,6 +125,7 @@ class ScraperController {
       }
     }
   }
+
   async getStatementSchedule() {
     let rand = Math.floor(Math.random() * 15);
     let time = 30 + rand;
@@ -124,4 +139,4 @@ class ScraperController {
   }
 }
 
-module.exports = ScraperController;
+module.exports = BaseController;

@@ -6,10 +6,7 @@ const { printMsg, sendTelegram, restartInstance, screenshot, stopInstance } = re
 const { initStore } = require("./src/redux/store");
 const path = require("path");
 const BankAccount = require("./src/db/BankAccount")
-const ScraperController = require("./src/controllers");
-const Regenerator = require("./src/helpers/regenerator");
 const start = require("./api/server");
-const { BaseModel } = require("./modules");
 
 /**
  * Class representing the main scraper process.
@@ -41,7 +38,7 @@ class BaseScraper {
    * Creates an instance of BaseScraper.
    * @param {import("./src/types/t_scraper").ScraperOptions} options - The scraper options.
    */
-  constructor({ browser, config_env, geolocation, launchPersistContext = false, customContext = {}, selector = {}, regenerator, model }) {
+  constructor({ browser, config_env, geolocation, launchPersistContext = false, customContext = {}, selector, controller, regenerator, model, proxyOptions }) {
     printMsg("Initializing scraper...");
     this.page = null;
     this.config = null;
@@ -50,9 +47,11 @@ class BaseScraper {
     this.geolocation = geolocation ?? 'India';
     this.launchPersistContext = launchPersistContext;
     this.customContext = customContext;
+    this.controller = controller;
     this.selector = selector;
     this.regenerator = regenerator;
-    this.model = model;
+    this.model = new model();
+    this.proxyOptions = proxyOptions;
     printMsg("Package initialized...");
   }
 
@@ -66,6 +65,7 @@ class BaseScraper {
       PROXY_USERNAME,
       PROXY_PASSWORD,
       ACCOUNT_NUMBER,
+      START_PROXY
     } = this.config_env;
 
     const device = devices[this.browser];
@@ -91,13 +91,42 @@ class BaseScraper {
           password: PROXY_PASSWORD
         }
       }
+
+      if (this.proxyOptions?.show) {
+        if (!START_PROXY) {
+          if (this.proxyOptions?.withStartDate) {
+            await sendTelegram(`BOT cannot run without start proxy configuration. Please tell dev team to setting up this configuration`);
+            await stopInstance();
+            await new Promise((r) => setTimeout(r, 10000));
+          } else {
+            await sendTelegram(`BOT Currently using Proxy ${PROXY} and already used for ${diffHours} days.`);
+          }
+        } else {
+          let startDay = moment().startOf("day");
+          let diffHours = startDay.diff(moment(START_PROXY), "days");
+          
+          if (diffHours > 30) {
+            await sendTelegram(`BOT Currently using Proxy ${PROXY} and already used for ${diffHours} days. BOT cannot running with same proxy more than 30 days. BOT will stopped and please tell dev team to change the proxy.`);
+            
+            await stopInstance();
+            await new Promise((r) => setTimeout(r, 10 * 1000));
+          } else {
+            await sendTelegram(`BOT Currently using Proxy ${PROXY} and already used for ${diffHours} days.`);
+          }
+        }
+      }
+    } else {
+      if (this.proxyOptions?.required) {
+        await sendTelegram("No proxy found, please setting up it first because bot cannot run without proxy.");
+        await stopInstance();
+        return;
+      }
     }
 
     if (HEADLESS_MODE) {
       configScraper.headless = true;
     }
 
-    if (!this.model) this.model = new BaseModel();
     start(this.model);
     
     const geolocation = {
@@ -136,20 +165,29 @@ class BaseScraper {
     printMsg("Launching scraper....");
     await this.gotoPage(context);
   }
+
+  /**
+   * 
+   * @param {import("playwright").BrowserContext} context 
+   */
   async gotoPage(context) {
     try {
       this.config = await MainConfig();
+      const controller = new this.controller(this.page, this.config, this.selector);
+      const regenerator = new this.regenerator(this.page, { captcha: this.selector.captcha, otp: this.selector.otp });
+      const model = new this.model();
+      
       printMsg("Go to Login Page");
-      printMsg("Login Page url = " + this.config.account.url);
+      printMsg("Login Page url = " + this.config?.account.url);
       this.page = await context.newPage();
-
-      await this.page.goto(this.config.account.url, {
+      
+      await this.page.goto(this.config?.account.url, {
         timeout: 120 * 1000,
       });
-      
-      await this.login(this.page, this.config);
+      await controller.LoginPage(regenerator);
       await new Promise(r => setTimeout(r, 5000));
-      await this.statement(this.page, this.config);
+
+      await controller.getStatement(model);
       
       await new BankAccount().update({
         status: "running",
@@ -158,7 +196,7 @@ class BaseScraper {
 
       await sendTelegram("Success - Bot Running");
 
-      await this.getStatementSchedule(this.page, this.config);
+      await controller.getStatementSchedule();
     } catch (error) {
       console.error(error);
       try {
@@ -170,93 +208,6 @@ class BaseScraper {
       }
       await restartInstance();
     }
-  }
-
-  async login(page, config) {
-    try {
-      if (!this.regenerator) {
-        this.regenerator = new Regenerator(this.page, {
-          captcha: this.selector.captcha,
-          otp: this.selector.otp,
-        });
-      }
-
-      await this.LoginPage(page, config, this.regenerator);      
-    } catch (error) {
-      await screenshot(this.page, this.config.base_data_dir + "/photo.png");
-      if ((moment() - start) / 60000 >= 15) {
-        await sendTelegram(
-          "Failed to login within 15 minutes. Please restart the bot manually",
-          true
-        );
-        await stopInstance();
-      } else {
-        await sendTelegram("Failed to login, bot will restarting...", true);
-        console.error(error);
-        await restartInstance();
-      }
-    }
-  }
-
-  async statement(page, config) {
-    try {
-      if (!this.model) {
-        this.model = new BaseModel();
-      }
-      await this.getStatement(page, config, this.model);
-    } catch (error) {
-      await screenshot(this.page, this.config.base_data_dir + "/photo.png");
-      if ((moment() - start) / 60000 >= 15) {
-        await sendTelegram(
-          "Failed to get account statement within 15 minutes. Please restart the bot manually",
-          true
-        );
-        await stopInstance();
-      } else {
-        await sendTelegram("Failed to get account statement, bot will restarting...", true);
-        console.error(error);
-        await restartInstance();
-      }
-    }
-  }
-
-  /**
-   * 
-   * @param {import("playwright").Page} page 
-   * @param {Object} config 
-   */
-  async LoginPage(page, config, regenerator) {
-    printMsg("Scraper login page");
-    const scraper = ScraperController(page, config, this.selector);
-    await scraper.LoginPage(regenerator);
-  }
-
-  /**
-   * 
-   * @param {import("playwright").Page} page 
-   * @param {Object} config 
-   */
-  async getStatement(page, config, model) {
-    printMsg("Scraper get statement");
-    const scraper = ScraperController(page, config, this.selector);
-    await scraper.getStatement(model);
-  }
-
-  /**
-   * 
-   * @param {import("playwright").Page} page 
-   * @param {Object} config 
-   */
-  async getStatementSchedule(page, config) {
-    let rand = Math.floor(Math.random() * 15);
-    let time = 30 + rand;
-
-    await new Promise((r) => setTimeout(r, time * 1000));
-
-    printMsg(`Download Account Statement for every ${time}`);
-    await this.getStatement(page, config);
-
-    return await this.getStatementSchedule(page, config);
   }
 }
 

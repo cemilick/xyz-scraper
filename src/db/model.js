@@ -2,9 +2,9 @@ const MainConfig = require("../config/main");
 const fs = require("fs").promises;
 const moment = require("moment");
 const XLSX = require("xlsx");
-const { BankAccount } = require("../../modules");
 const { sendMessage, checkLimitTransactions, checkTrxBy, validation } = require("../helpers");
 const axios = require("../config/axios");
+const BankAccount = require("./BankAccount");
 
 class BaseModel {    
     /**

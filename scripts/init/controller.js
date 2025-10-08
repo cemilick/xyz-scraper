@@ -1,6 +1,6 @@
-const { BaseScraper } = require("xyz-scraper/modules");
+const { BaseController } = require("xyz-scraper/modules");
 
-class Scraper extends BaseScraper {
+class ScraperController extends BaseController {
     async LoginPage(page, config, regenerator) {
         return await parent.LoginPage(page, config, regenerator);
     }
@@ -10,4 +10,4 @@ class Scraper extends BaseScraper {
     }
 }
 
-module.exports = Scraper;
+module.exports = ScraperController;
