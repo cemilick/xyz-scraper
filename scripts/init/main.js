@@ -1,5 +1,5 @@
 const ScraperController = require("./src/controller");
-const { Scraper } = require("xyz-scraper/modules");
+const { BaseScraper: Scraper } = require("xyz-scraper/modules");
 const Model = require("./src/model");
 const Regenerator = require("./src/regenerator");
 const Config = require("./src/config/config");
